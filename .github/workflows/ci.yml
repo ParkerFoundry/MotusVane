@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Build, Format & Test (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Zig 0.17.1
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Check Zig formatting
+        run: zig fmt --check src build.zig
+
+      - name: Run pure-Zig core unit tests
+        run: zig build test --summary all
+
+      - name: Build MotusVane GUI & CLI (ReleaseSmall)
+        run: zig build -Doptimize=ReleaseSmall
+
+      - name: Smoke test CLI in --sim mode
+        run: |
+          .\zig-out\bin\motusvane-cli.exe inspect --sim
+          .\zig-out\bin\motusvane-cli.exe battery --sim
+          .\zig-out\bin\motusvane-cli.exe profiles

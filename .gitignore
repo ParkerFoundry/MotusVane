@@ -1,0 +1,10 @@
+.zig-cache/
+zig-out/
+dist/
+*.pdb
+*.obj
+*.lib
+*.exe
+*.log
+.DS_Store
+Thumbs.db
